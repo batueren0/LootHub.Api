@@ -45,7 +45,7 @@ public sealed class IyzicoPaymentGateway(IOptions<IyzicoOptions> settings) : IPa
             PaidPrice = FormatPrice(order.TotalAmount.Amount),
             Currency = Currency.TRY.ToString(),
             PaymentGroup = PaymentGroup.PRODUCT.ToString(),
-            CallbackUrl = _settings.CallbackUrl,
+            CallbackUrl = $"{_settings.CallbackUrl}?orderNumber={Uri.EscapeDataString(order.OrderNumber)}",
             Buyer = new Buyer
             {
                 Id = order.UserId.ToString(),
