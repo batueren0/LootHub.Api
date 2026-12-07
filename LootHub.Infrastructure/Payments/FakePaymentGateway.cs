@@ -19,7 +19,7 @@ public sealed class FakePaymentGateway : IPaymentGateway
     public Task<PaymentRefundResult> RefundAsync(Payment payment, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(payment.ProviderPaymentId))
-            return Task.FromResult(new PaymentRefundResult(false, "No completed payment to refund."));
+            return Task.FromResult(new PaymentRefundResult(false, "İade edilecek tamamlanmış bir ödeme yok."));
 
         return Task.FromResult(new PaymentRefundResult(true, null));
     }
@@ -27,7 +27,7 @@ public sealed class FakePaymentGateway : IPaymentGateway
     public Task<PaymentVerifyResult> VerifyAsync(string token, CancellationToken ct = default)
     {
         if (token.StartsWith("FAIL-"))
-            return Task.FromResult(new PaymentVerifyResult(false, null, "Card declined (simulated: amount above limit)"));
+            return Task.FromResult(new PaymentVerifyResult(false, null, "Kart reddedildi (simülasyon: tutar limitin üstünde)."));
 
         var providerPaymentId = $"FAKEPAY-{Guid.NewGuid():N}";
         return Task.FromResult(new PaymentVerifyResult(true, providerPaymentId, null));

@@ -19,7 +19,7 @@ public sealed record Address
     public static Address Create(string title, string details, string city, string country)
     {
         if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(details) || string.IsNullOrEmpty(city) || string.IsNullOrEmpty(country))
-            throw new ArgumentException("All address fields are required.");
+            throw new ArgumentException("Adresin tüm alanları zorunlu.");
 
         return new Address(title, details, city, country);
     }

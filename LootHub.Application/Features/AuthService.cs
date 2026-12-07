@@ -24,10 +24,10 @@ public class AuthService(
 
         var user = await userManager.FindByEmailAsync(request.Email);
         if (user is null)
-            return Result<AuthResponse>.Failure(ErrorType.Unauthorized, "Invalid email or password.");
+            return Result<AuthResponse>.Failure(ErrorType.Unauthorized, "E-posta veya şifre hatalı.");
         var isPasswordValid = await userManager.CheckPasswordAsync(user, request.Password);
         if (!isPasswordValid)
-            return Result<AuthResponse>.Failure(ErrorType.Unauthorized, "Invalid email or password.");
+            return Result<AuthResponse>.Failure(ErrorType.Unauthorized, "E-posta veya şifre hatalı.");
 
         var roles = await userManager.GetRolesAsync(user);
         var token = tokenService.CreateToken(user, roles);
@@ -49,7 +49,7 @@ public class AuthService(
 
         var userWithEmail = await userManager.FindByEmailAsync(request.Email);
         if (userWithEmail is not null)
-            return Result<AuthResponse>.Failure(ErrorType.Conflict, "An account with this email already exists.");
+            return Result<AuthResponse>.Failure(ErrorType.Conflict, "Bu e-posta adresiyle kayıtlı bir hesap zaten var.");
 
         var user = new AppUser
         {

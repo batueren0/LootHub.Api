@@ -19,7 +19,7 @@ public class CategoryService(IUnitOfWork uow,
 
         var slug = request.Name.ToKebabCase();
         if (await uow.Categories.AnyAsync(c => c.Slug == slug, cancellationToken: ct))
-            return Result<CategoryResponse>.Failure(ErrorType.Conflict, "A category with this name already exists.");
+            return Result<CategoryResponse>.Failure(ErrorType.Conflict, "Bu isimde bir kategori zaten var.");
 
         var category = new Category
         {
@@ -44,10 +44,10 @@ public class CategoryService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if (category is null)
-            return Result.Failure(ErrorType.NotFound, "Category not found.");
+            return Result.Failure(ErrorType.NotFound, "Kategori bulunamadı.");
 
         if (await uow.Categories.AnyAsync(c => c.Slug == slug && c.Id != id, cancellationToken: ct))
-            return Result.Failure(ErrorType.Conflict, "A category with this name already exists.");
+            return Result.Failure(ErrorType.Conflict, "Bu isimde bir kategori zaten var.");
 
         category.Name = request.Name.Trim();
         category.Slug = slug;
@@ -67,9 +67,9 @@ public class CategoryService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if (category is null)
-            return Result.Failure(ErrorType.NotFound, "Category not found.");
+            return Result.Failure(ErrorType.NotFound, "Kategori bulunamadı.");
         if (await uow.Products.AnyAsync(p => p.CategoryId == id, cancellationToken: ct))
-            return Result.Failure(ErrorType.Conflict, "This category has products and cannot be deleted.");
+            return Result.Failure(ErrorType.Conflict, "Bu kategoride ürünler olduğu için silinemez.");
 
         uow.Categories.Delete(category);
         await uow.SaveChangesAsync(ct);
@@ -88,7 +88,7 @@ public class CategoryService(IUnitOfWork uow,
     {
         var category = await uow.Categories.GetAsync(new QueryOptions<Category> { Predicate = c => c.Id == id }, ct);
         if(category is null)
-            return Result<CategoryResponse>.Failure(ErrorType.NotFound, "Category not found.");
+            return Result<CategoryResponse>.Failure(ErrorType.NotFound, "Kategori bulunamadı.");
 
         return Result<CategoryResponse>.Success(ToResponse(category));
     }

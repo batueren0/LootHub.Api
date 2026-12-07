@@ -19,7 +19,7 @@ public class PropertyService(IUnitOfWork uow,
 
         var name = request.Name.Trim();
         if (await uow.Properties.AnyAsync(p => p.Name == name, cancellationToken: ct))
-            return Result<PropertyResponse>.Failure(ErrorType.Conflict, "A property with this name already exists.");
+            return Result<PropertyResponse>.Failure(ErrorType.Conflict, "Bu isimde bir özellik zaten var.");
 
         var property = new Property
         {
@@ -44,11 +44,11 @@ public class PropertyService(IUnitOfWork uow,
         }, ct);
 
         if (property is null)
-            return Result.Failure(ErrorType.NotFound, "Property not found.");
+            return Result.Failure(ErrorType.NotFound, "Özellik bulunamadı.");
 
         var name = request.Name.Trim();
         if (await uow.Properties.AnyAsync(p => p.Name == name && p.Id != id, cancellationToken: ct))
-            return Result.Failure(ErrorType.Conflict, "A property with this name already exists.");
+            return Result.Failure(ErrorType.Conflict, "Bu isimde bir özellik zaten var.");
 
         property.Name = name;
 
@@ -66,9 +66,9 @@ public class PropertyService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if (property is null)
-            return Result.Failure(ErrorType.NotFound, "Property not found.");
+            return Result.Failure(ErrorType.NotFound, "Özellik bulunamadı.");
         if (await uow.ProductProperties.AnyAsync(pp => pp.PropertyId == id, cancellationToken: ct))
-            return Result.Failure(ErrorType.Conflict, "This property is used by products and cannot be deleted.");
+            return Result.Failure(ErrorType.Conflict, "Bu özellik ürünlerde kullanıldığı için silinemez.");
 
         uow.Properties.Delete(property);
         await uow.SaveChangesAsync(ct);
@@ -93,7 +93,7 @@ public class PropertyService(IUnitOfWork uow,
             Predicate = p => p.Id == id
         }, ct);
         if (property is null)
-            return Result<PropertyResponse>.Failure(ErrorType.NotFound, "Property not found");
+            return Result<PropertyResponse>.Failure(ErrorType.NotFound, "Özellik bulunamadı.");
 
         return Result<PropertyResponse>.Success(ToResponse(property));
     }

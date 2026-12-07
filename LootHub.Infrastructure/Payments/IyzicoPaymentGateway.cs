@@ -90,14 +90,14 @@ public sealed class IyzicoPaymentGateway(IOptions<IyzicoOptions> settings) : IPa
         if (response.Status == "success" && response.PaymentStatus == "SUCCESS")
             return new PaymentVerifyResult(true, response.PaymentId, null);
 
-        return new PaymentVerifyResult(false, null, response.ErrorMessage ?? "Payment failed.");
+        return new PaymentVerifyResult(false, null, response.ErrorMessage ?? "Ödeme başarısız oldu.");
     }
 
 
     public async Task<PaymentRefundResult> RefundAsync(PaymentEntity payment, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(payment.ProviderPaymentId))
-            return new PaymentRefundResult(false, "No completed payment to refund.");
+            return new PaymentRefundResult(false, "İade edilecek tamamlanmış bir ödeme yok.");
 
         var request = new CreateAmountBasedRefundRequest
         {

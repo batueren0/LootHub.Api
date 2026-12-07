@@ -25,7 +25,7 @@ public class AddressService(IUnitOfWork uow,
             return Result<AddressResponse>.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         if (await uow.UserAddresses.AnyAsync(ad => ad.UserId == userId && ad.Title == request.Title, cancellationToken: ct))
-            return Result<AddressResponse>.Failure(ErrorType.Conflict, "An address with this name already exists.");
+            return Result<AddressResponse>.Failure(ErrorType.Conflict, "Bu isimde bir adresin zaten var.");
 
         var address = new UserAddress
         {
@@ -63,10 +63,10 @@ public class AddressService(IUnitOfWork uow,
         }, ct);
 
         if (address is null)
-            return Result.Failure(ErrorType.NotFound, "Address not found.");
+            return Result.Failure(ErrorType.NotFound, "Adres bulunamadı.");
 
         if (await uow.UserAddresses.AnyAsync(ad => ad.UserId == userId && ad.Title == request.Title && ad.Id != id, cancellationToken: ct))
-            return Result.Failure(ErrorType.Conflict, "An address with this name already exists.");
+            return Result.Failure(ErrorType.Conflict, "Bu isimde bir adresin zaten var.");
 
         address.Title = request.Title;
         address.Details = request.Details;
@@ -89,7 +89,7 @@ public class AddressService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if (address is null)
-            return Result.Failure(ErrorType.NotFound, "Address not found.");
+            return Result.Failure(ErrorType.NotFound, "Adres bulunamadı.");
 
         uow.UserAddresses.Delete(address);
         await uow.SaveChangesAsync(ct);
@@ -115,7 +115,7 @@ public class AddressService(IUnitOfWork uow,
             Predicate = a => a.UserId == userId && a.Id == id,
         }, ct);
         if(address is null)
-            return Result<AddressResponse>.Failure(ErrorType.NotFound, "Address not found.");
+            return Result<AddressResponse>.Failure(ErrorType.NotFound, "Adres bulunamadı.");
 
         return Result<AddressResponse>.Success(ToResponse(address));
     }

@@ -23,6 +23,6 @@ public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
             .NotEmpty();
         RuleFor(x => x.PhoneNumber)
             .Matches(@"^5\d{9}$")
-            .WithMessage("Phone number must be 10 digits and start with 5 (e.g. 5321234567).");
+            .WithMessage("Telefon numarası 5 ile başlayan 10 haneli olmalı (ör. 5321234567).");
     }
 }

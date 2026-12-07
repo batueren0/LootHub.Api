@@ -23,7 +23,7 @@ public class ProductService(IUnitOfWork uow,
 
         var slug = request.Name.ToKebabCase();
         if (await uow.Products.AnyAsync(p => p.Slug == slug, cancellationToken: ct))
-            return Result<ProductDetailResponse>.Failure(ErrorType.Conflict, "A product with this name already exists.");
+            return Result<ProductDetailResponse>.Failure(ErrorType.Conflict, "Bu isimde bir ürün zaten var.");
 
         var propertyIds = request.Properties.Select(p => p.PropertyId).ToList();
         var referenceError = await ValidateReferencesAsync(request.BrandId, request.CategoryId, propertyIds, ct);
@@ -68,11 +68,11 @@ public class ProductService(IUnitOfWork uow,
             Include = p => p.Include(p => p.ProductProperties)
         },ct);
         if (product is null)
-            return Result.Failure(ErrorType.NotFound, "Product not found.");
+            return Result.Failure(ErrorType.NotFound, "Ürün bulunamadı.");
 
         var slug = request.Name.ToKebabCase();
         if (await uow.Products.AnyAsync(p => p.Slug == slug && p.Id != id, cancellationToken: ct))
-            return Result.Failure(ErrorType.Conflict, "A product with this name already exists.");
+            return Result.Failure(ErrorType.Conflict, "Bu isimde bir ürün zaten var.");
 
         var propertyIds = request.Properties.Select(p => p.PropertyId).ToList();
         var referenceError = await ValidateReferencesAsync(request.BrandId, request.CategoryId, propertyIds, ct);
@@ -117,7 +117,7 @@ public class ProductService(IUnitOfWork uow,
             IsTracking = true,
         },ct);
         if (product is null)
-            return Result.Failure(ErrorType.NotFound, "Product not found.");
+            return Result.Failure(ErrorType.NotFound, "Ürün bulunamadı.");
 
         uow.Products.Delete(product);
         await uow.SaveChangesAsync(ct);
@@ -131,7 +131,7 @@ public class ProductService(IUnitOfWork uow,
         var product = await GetDetailAsync(p => p.Slug == slug, ct);
 
         if(product is null)
-            return Result<ProductDetailResponse>.Failure(ErrorType.NotFound, "Product not found.");
+            return Result<ProductDetailResponse>.Failure(ErrorType.NotFound, "Ürün bulunamadı.");
 
         return Result<ProductDetailResponse>.Success(ToDetailResponse(product));
     }
@@ -167,7 +167,7 @@ public class ProductService(IUnitOfWork uow,
             IsTracking = true,
         }, ct);
         if (product is null)
-            return Result.Failure(ErrorType.NotFound, "Product not found.");
+            return Result.Failure(ErrorType.NotFound, "Ürün bulunamadı.");
 
 
         switch (request.Action)
@@ -182,7 +182,7 @@ public class ProductService(IUnitOfWork uow,
 
             case StockAction.Decrease:
                 if (request.Quantity > product.Stock)
-                    return Result.Failure(ErrorType.Conflict, "Not enough stock.");
+                    return Result.Failure(ErrorType.Conflict, "Yeterli stok yok.");
                 product.Stock -= request.Quantity;
                 break;
         }
@@ -222,10 +222,10 @@ public class ProductService(IUnitOfWork uow,
     private async Task<string?> ValidateReferencesAsync(Guid brandId, Guid categoryId, IReadOnlyList<Guid> propertyIds, CancellationToken ct)
     {
         if (!await uow.Brands.AnyAsync(b => b.Id == brandId, cancellationToken: ct))
-            return "Brand not found.";
+            return "Marka bulunamadı.";
 
         if (!await uow.Categories.AnyAsync(c => c.Id == categoryId, cancellationToken: ct))
-            return "Category not found";
+            return "Kategori bulunamadı.";
 
         if(propertyIds.Count > 0)
         {
@@ -235,7 +235,7 @@ public class ProductService(IUnitOfWork uow,
             }, ct);
 
             if (existingProperties.Count() != propertyIds.Count)
-                return "One or more properties were not found.";
+                return "Seçilen özelliklerden biri ya da birkaçı bulunamadı.";
         }
 
         return null;

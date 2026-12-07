@@ -20,7 +20,7 @@ public class BrandService(IUnitOfWork uow,
 
         var slug = request.Name.ToKebabCase();
         if (await uow.Brands.AnyAsync(b => b.Slug == slug, cancellationToken: ct))
-            return Result<BrandResponse>.Failure(ErrorType.Conflict, "A brand with this name already exists.");
+            return Result<BrandResponse>.Failure(ErrorType.Conflict, "Bu isimde bir marka zaten var.");
 
         var brand = new Brand
         {
@@ -46,10 +46,10 @@ public class BrandService(IUnitOfWork uow,
             IsTracking = true,
         },ct);
         if (brand is null)
-            return Result.Failure(ErrorType.NotFound, "Brand not found.");
+            return Result.Failure(ErrorType.NotFound, "Marka bulunamadı.");
 
         if (await uow.Brands.AnyAsync(b => b.Slug == slug && b.Id != id, cancellationToken: ct))
-            return Result.Failure(ErrorType.Conflict, "A brand with this name already exists.");
+            return Result.Failure(ErrorType.Conflict, "Bu isimde bir marka zaten var.");
 
         brand.Name = request.Name.Trim();
         brand.Slug = slug;
@@ -68,9 +68,9 @@ public class BrandService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if(brand is null)
-            return Result.Failure(ErrorType.NotFound, "Brand not found.");
+            return Result.Failure(ErrorType.NotFound, "Marka bulunamadı.");
         if (await uow.Products.AnyAsync(p => p.BrandId == id, cancellationToken: ct))
-            return Result.Failure(ErrorType.Conflict, "This brand has products and cannot be deleted.");
+            return Result.Failure(ErrorType.Conflict, "Bu markaya ait ürünler olduğu için silinemez.");
 
         uow.Brands.Delete(brand);
         await uow.SaveChangesAsync(ct);
@@ -95,7 +95,7 @@ public class BrandService(IUnitOfWork uow,
             Predicate = b => b.Id == id,
         }, ct);
         if (brand is null)
-            return Result<BrandResponse>.Failure(ErrorType.NotFound, "Brand not found.");
+            return Result<BrandResponse>.Failure(ErrorType.NotFound, "Marka bulunamadı.");
 
         return Result<BrandResponse>.Success(ToResponse(brand));
     }

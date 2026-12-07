@@ -28,11 +28,11 @@ public class OrderService(IUnitOfWork uow,
             Predicate = a => a.UserId == userId && a.Id == request.AddressId
         }, ct);
         if (address is null)
-            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Address not found.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Adres bulunamadı.");
 
         var customer = await userManager.FindByIdAsync(userId.ToString());
         if (customer is null)
-            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "User not found.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Kullanıcı bulunamadı.");
 
         var productsIds = request.Items.Select(i => i.ProductId).ToList();
         var products = await uow.Products.GetListAsync(new QueryOptions<Product>
@@ -40,7 +40,7 @@ public class OrderService(IUnitOfWork uow,
             Predicate = p => productsIds.Contains(p.Id)
         }, ct);
         if (products.Count() != productsIds.Count)
-            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "One or more products were not found.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Ürünlerden biri ya da birkaçı artık mevcut değil.");
 
         var productsById = products.ToDictionary(p => p.Id);
 
@@ -49,7 +49,7 @@ public class OrderService(IUnitOfWork uow,
             var product = productsById[item.ProductId];
 
             if (product.Stock < item.Quantity)
-                return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, $"Not enough stock for {product.Name}. Available: {product.Stock}.");
+                return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, $"{product.Name} için yeterli stok yok. Mevcut: {product.Stock}.");
         }
 
         var items = request.Items.Select(i =>
@@ -92,7 +92,7 @@ public class OrderService(IUnitOfWork uow,
             Include = q => q.Include(o => o.Items)
         }, ct);
         if (order is null)
-            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Order not found.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Sipariş bulunamadı.");
 
         return Result<OrderDetailResponse>.Success(ToDetailResponse(order));
     }
@@ -117,14 +117,14 @@ public class OrderService(IUnitOfWork uow,
             Include = q => q.Include(o => o.Items)
         }, ct);
         if (order is null)
-            return Result<StartPaymentResponse>.Failure(ErrorType.NotFound, "Order not found.");
+            return Result<StartPaymentResponse>.Failure(ErrorType.NotFound, "Sipariş bulunamadı.");
 
         if (order.Status != OrderStatus.PendingPayment)
-            return Result<StartPaymentResponse>.Failure(ErrorType.Conflict, "Only orders awaiting payment can be paid");
+            return Result<StartPaymentResponse>.Failure(ErrorType.Conflict, "Sadece ödeme bekleyen siparişler ödenebilir.");
 
         var result = await paymentGateway.InitializeAsync(order, ct);
         if (!result.IsSuccess)
-            return Result<StartPaymentResponse>.Failure(ErrorType.Conflict, result.ErrorMessage ?? "Payment could not be started.");
+            return Result<StartPaymentResponse>.Failure(ErrorType.Conflict, result.ErrorMessage ?? "Ödeme başlatılamadı.");
 
         var payment = new Payment
         {
@@ -151,15 +151,15 @@ public class OrderService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if (payment is null)
-            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Payment not found.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Ödeme bulunamadı.");
 
         var order = payment.Order!;
 
         if (payment.Status != PaymentStatus.Pending)
-            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, "This payment has already been processed.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, "Bu ödeme zaten işlenmiş.");
 
         if (order.Status != OrderStatus.PendingPayment)
-            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, "This order can no longer be paid.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, "Bu sipariş artık ödenemez.");
 
         var result = await paymentGateway.VerifyAsync(token, ct);
         if (!result.IsSuccess)
@@ -167,7 +167,7 @@ public class OrderService(IUnitOfWork uow,
             payment.Status = PaymentStatus.Failed;
             payment.FailureReason = result.FailureReason;
             await uow.SaveChangesAsync(ct);
-            return Result<OrderDetailResponse>.Failure(ErrorType.PaymentRequired, result.FailureReason ?? "Payment failed.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.PaymentRequired, result.FailureReason ?? "Ödeme başarısız oldu.");
         }
 
         var productsIds = order.Items.Select(i => i.ProductId).ToList();
@@ -177,7 +177,7 @@ public class OrderService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if (products.Count() != productsIds.Count)
-            return await RefundCapturedPaymentAsync(payment, result.ProviderPaymentId, "One or more products are no longer available.", ct);
+            return await RefundCapturedPaymentAsync(payment, result.ProviderPaymentId, "Siparişteki ürünlerden biri ya da birkaçı artık satışta değil.", ct);
 
 
         var productsById = products.ToDictionary(p => p.Id);
@@ -187,7 +187,7 @@ public class OrderService(IUnitOfWork uow,
             var product = productsById[item.ProductId];
 
             if (product.Stock < item.Quantity)
-                return await RefundCapturedPaymentAsync(payment, result.ProviderPaymentId, "Out of stock.", ct);
+                return await RefundCapturedPaymentAsync(payment, result.ProviderPaymentId, "Ürün stokta kalmadı.", ct);
         }
 
         foreach (var item in order.Items)
@@ -208,7 +208,7 @@ public class OrderService(IUnitOfWork uow,
         }
         catch (DbUpdateException)
         {
-            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, "Stock changed during payment. Please try again.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, "Ödeme sırasında stok değişti. Lütfen tekrar dene.");
         }
         return Result<OrderDetailResponse>.Success(ToDetailResponse(order));
 
@@ -222,10 +222,10 @@ public class OrderService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if (order is null)
-            return Result.Failure(ErrorType.NotFound, "Order not found.");
+            return Result.Failure(ErrorType.NotFound, "Sipariş bulunamadı.");
 
         if (order.Status != OrderStatus.PendingPayment)
-            return Result.Failure(ErrorType.Conflict, "Only orders awaiting payment can be cancelled.");
+            return Result.Failure(ErrorType.Conflict, "Sadece ödeme bekleyen siparişler iptal edilebilir.");
 
         order.Status = OrderStatus.Cancelled;
         await uow.SaveChangesAsync(ct);
@@ -260,7 +260,7 @@ public class OrderService(IUnitOfWork uow,
             Include = q => q.Include(o => o.Items)
         }, ct);
         if (order is null)
-            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Order not found.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.NotFound, "Sipariş bulunamadı.");
 
         return Result<OrderDetailResponse>.Success(ToDetailResponse(order));
     }
@@ -277,10 +277,10 @@ public class OrderService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if (order is null)
-            return Result.Failure(ErrorType.NotFound, "Order not found.");
+            return Result.Failure(ErrorType.NotFound, "Sipariş bulunamadı.");
 
         if (!CanTransition(order.Status, request.Status))
-            return Result.Failure(ErrorType.Conflict, $"Cannot change status from {order.Status} to {request.Status}.");
+            return Result.Failure(ErrorType.Conflict, $"{order.Status} durumundaki sipariş {request.Status} durumuna geçirilemez.");
 
         order.Status = request.Status;
         uow.Orders.Update(order);
@@ -298,7 +298,7 @@ public class OrderService(IUnitOfWork uow,
             IsTracking = true
         },ct);
         if (order is null)
-            return Result.Failure(ErrorType.NotFound, "Order not found.");
+            return Result.Failure(ErrorType.NotFound, "Sipariş bulunamadı.");
 
         if(order.Status == OrderStatus.PendingPayment)
         {
@@ -307,10 +307,10 @@ public class OrderService(IUnitOfWork uow,
             return Result.Success();
         }
         if (order.Status == OrderStatus.Paid)
-            return await RestockAndRefundAsync(order, OrderStatus.Cancelled, "Cancelled by admin.", ct);
+            return await RestockAndRefundAsync(order, OrderStatus.Cancelled, "Sipariş yönetici tarafından iptal edildi.", ct);
 
 
-        return Result.Failure(ErrorType.Conflict, "This order cannot be cancelled.");
+        return Result.Failure(ErrorType.Conflict, "Bu sipariş iptal edilemez.");
     }
 
     public async Task<Result> ReturnAsync(string orderNumber, CancellationToken ct = default)
@@ -322,12 +322,12 @@ public class OrderService(IUnitOfWork uow,
             IsTracking = true
         }, ct);
         if (order is null)
-            return Result.Failure(ErrorType.NotFound, "Order not found.");
+            return Result.Failure(ErrorType.NotFound, "Sipariş bulunamadı.");
 
         if (order.Status != OrderStatus.Delivered)
-            return Result.Failure(ErrorType.Conflict, "Only delivered orders can be returned.");
+            return Result.Failure(ErrorType.Conflict, "Sadece teslim edilmiş siparişler iade alınabilir.");
 
-        return await RestockAndRefundAsync(order, OrderStatus.Returned, "Returned by admin.", ct);
+        return await RestockAndRefundAsync(order, OrderStatus.Returned, "Sipariş yönetici tarafından iade alındı.", ct);
 
     }
 
@@ -336,11 +336,11 @@ public class OrderService(IUnitOfWork uow,
     {
         var payment = order.Payments.FirstOrDefault(p => p.Status == PaymentStatus.Completed);
         if (payment is null)
-            return Result.Failure(ErrorType.Conflict, "No completed payment found for this order.");
+            return Result.Failure(ErrorType.Conflict, "Bu sipariş için tamamlanmış bir ödeme bulunamadı.");
 
         var refund = await paymentGateway.RefundAsync(payment, ct);
         if (!refund.IsSuccess)
-            return Result.Failure(ErrorType.Conflict, refund.FailureReason ?? "Refund failed.");
+            return Result.Failure(ErrorType.Conflict, refund.FailureReason ?? "İade başarısız oldu.");
 
         var productsIds = order.Items.Select(i => i.ProductId).ToList();
         var products = await uow.Products.GetListAsync(new QueryOptions<Product>
@@ -405,13 +405,13 @@ public class OrderService(IUnitOfWork uow,
             payment.Status = PaymentStatus.Refunded;
             payment.FailureReason = reason;
             await uow.SaveChangesAsync(ct);
-            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, $"{reason} Your payment has been refunded.");
+            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, $"{reason} Ödemen iade edildi.");
         }
 
         payment.Status = PaymentStatus.Completed;
-        payment.FailureReason = $"{reason} Automatic refund failed: {refund.FailureReason}. Manual refund required.";
+        payment.FailureReason = $"{reason} Otomatik iade başarısız: {refund.FailureReason}. Elle iade gerekiyor.";
         await uow.SaveChangesAsync(ct);
-        return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, $"{reason} Your payment will be refunded manually.");
+        return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, $"{reason} Ödemen elle iade edilecek.");
     }
 
 

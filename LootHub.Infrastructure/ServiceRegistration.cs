@@ -25,6 +25,7 @@ public static class ServiceRegistration
             options.User.RequireUniqueEmail = true;
         })
        .AddRoles<AppRole>()
+       .AddErrorDescriber<TurkishIdentityErrorDescriber>()
        .AddEntityFrameworkStores<AppDbContext>();
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));

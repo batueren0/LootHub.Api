@@ -11,7 +11,7 @@ public class CreateOrderValidator : AbstractValidator<CreateOrderRequest>
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .Must(items => items.Select(i => i.ProductId).Distinct().Count() == items.Count)
-            .WithMessage("Product list cannot contain the same product twice.");
+            .WithMessage("Aynı ürün listede iki kez olamaz.");
         RuleFor(x => x.AddressId)
             .NotEmpty();
 

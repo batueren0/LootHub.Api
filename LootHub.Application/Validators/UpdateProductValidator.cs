@@ -19,7 +19,7 @@ public class UpdateProductValidator : AbstractValidator<UpdateProductRequest>
             .GreaterThanOrEqualTo(0);
         RuleFor(x => x.ImageUrl)
             .Must(BeAValidUrl)
-            .WithMessage("Image URL must be a valid http or https address.")
+            .WithMessage("Görsel adresi geçerli bir http veya https adresi olmalı.")
             .When(x => !string.IsNullOrEmpty(x.ImageUrl));
         RuleFor(x => x.BrandId)
             .NotEmpty();
@@ -27,7 +27,7 @@ public class UpdateProductValidator : AbstractValidator<UpdateProductRequest>
             .NotEmpty();
         RuleFor(x => x.Properties)
             .Must(props => props.Select(p => p.PropertyId).Distinct().Count() == props.Count)
-            .WithMessage("Properties list cannot contain the same property twice.");
+            .WithMessage("Aynı özellik iki kez eklenemez.");
         RuleForEach(x => x.Properties).ChildRules(property =>
         {
             property.RuleFor(p => p.PropertyId).NotEmpty();
