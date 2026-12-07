@@ -83,7 +83,6 @@ public class ProductService(IUnitOfWork uow,
         product.Slug = slug;
         product.Description = request.Description.Trim();
         product.UnitPrice = Money.TRY(request.Price);
-        product.Stock = request.Stock;
         product.ImageUrl = request.ImageUrl;
         product.BrandId = request.BrandId;
         product.CategoryId = request.CategoryId;

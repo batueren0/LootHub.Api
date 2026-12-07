@@ -15,8 +15,6 @@ public class UpdateProductValidator : AbstractValidator<UpdateProductRequest>
             .Length(20, 4000);
         RuleFor(x => x.Price)
             .GreaterThan(0);
-        RuleFor(x => x.Stock)
-            .GreaterThanOrEqualTo(0);
         RuleFor(x => x.ImageUrl)
             .Must(BeAValidUrl)
             .WithMessage("Görsel adresi geçerli bir http veya https adresi olmalı.")
