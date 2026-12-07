@@ -216,7 +216,7 @@ public class ProductService(IUnitOfWork uow,
         p.ImageUrl,
         p.Brand!.Name, p.Category!.Name,
         p.Stock,
-        p.ProductProperties.Select(pp => new ProductPropertyResponse(pp.Property!.Name, pp.Value)).ToList());
+        p.ProductProperties.Select(pp => new ProductPropertyResponse(pp.PropertyId ,pp.Property!.Name, pp.Value)).ToList());
 
     
     private async Task<string?> ValidateReferencesAsync(Guid brandId, Guid categoryId, IReadOnlyList<Guid> propertyIds, CancellationToken ct)
