@@ -51,6 +51,8 @@ await IdentitySeeder.SeedAsync(app.Services, app.Configuration);
 if (app.Environment.IsDevelopment())
 {
     await DevDataSeeder.SeedAsync(app.Services);
+    await ProductImageSeeder.SeedAsync(app.Services);
+    await DemoOrderSeeder.SeedAsync(app.Services);
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
