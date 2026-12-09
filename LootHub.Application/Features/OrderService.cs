@@ -21,7 +21,7 @@ public class OrderService(IUnitOfWork uow,
     {
         var validationResult = await createOrderValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result<OrderDetailResponse>.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result<OrderDetailResponse>.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var address = await uow.UserAddresses.GetAsync(new QueryOptions<UserAddress>
         {
@@ -272,7 +272,7 @@ public class OrderService(IUnitOfWork uow,
     {
         var validationResult = await updateStatusValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var order = await uow.Orders.GetAsync(new QueryOptions<Order>
         {

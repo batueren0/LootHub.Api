@@ -19,7 +19,7 @@ public class ProductService(IUnitOfWork uow,
     {
         var validationResult = await createValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result<ProductDetailResponse>.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result<ProductDetailResponse>.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var slug = request.Name.ToKebabCase();
         if (await uow.Products.AnyAsync(p => p.Slug == slug, cancellationToken: ct))
@@ -59,7 +59,7 @@ public class ProductService(IUnitOfWork uow,
     {
         var validationResult = await updateValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var product = await uow.Products.GetAsync(new QueryOptions<Product>
         {
@@ -158,7 +158,7 @@ public class ProductService(IUnitOfWork uow,
     {
         var validationResult = await stockValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var product = await uow.Products.GetAsync(new QueryOptions<Product>
         {

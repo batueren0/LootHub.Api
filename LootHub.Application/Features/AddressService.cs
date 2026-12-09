@@ -22,7 +22,7 @@ public class AddressService(IUnitOfWork uow,
         };
         var validationResult = await createValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result<AddressResponse>.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result<AddressResponse>.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         if (await uow.UserAddresses.AnyAsync(ad => ad.UserId == userId && ad.Title == request.Title, cancellationToken: ct))
             return Result<AddressResponse>.Failure(ErrorType.Conflict, "Bu isimde bir adresin zaten var.");
@@ -54,7 +54,7 @@ public class AddressService(IUnitOfWork uow,
         };
         var validationResult = await updateValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var address = await uow.UserAddresses.GetAsync(new QueryOptions<UserAddress>
         {

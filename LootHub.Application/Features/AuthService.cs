@@ -20,7 +20,7 @@ public class AuthService(
 
         var validationResult = await loginValidator.ValidateAsync(request,ct);
         if (!validationResult.IsValid)
-            return Result<AuthResponse>.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result<AuthResponse>.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var user = await userManager.FindByEmailAsync(request.Email);
         if (user is null)
@@ -45,7 +45,7 @@ public class AuthService(
         };
         var validationResult = await registerValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result<AuthResponse>.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result<AuthResponse>.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var userWithEmail = await userManager.FindByEmailAsync(request.Email);
         if (userWithEmail is not null)
@@ -62,7 +62,7 @@ public class AuthService(
 
         var createResult = await userManager.CreateAsync(user, request.Password);
         if (!createResult.Succeeded)
-            return Result<AuthResponse>.Failure(ErrorType.Validation, string.Join(", ", createResult.Errors.Select(e => e.Description)));
+            return Result<AuthResponse>.Failure(ErrorType.Validation, string.Join(" ", createResult.Errors.Select(e => e.Description)));
 
         var roles = await userManager.GetRolesAsync(user);
         var token = tokenService.CreateToken(user, roles);

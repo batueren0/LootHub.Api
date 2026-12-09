@@ -22,7 +22,7 @@ public static class IdentitySeeder
         {
             var roleResult = await roleManager.CreateAsync(new AppRole { Name = Roles.Admin });
             if (!roleResult.Succeeded)
-                throw new InvalidOperationException(string.Join(", ", roleResult.Errors.Select(e => e.Description)));
+                throw new InvalidOperationException(string.Join(" ", roleResult.Errors.Select(e => e.Description)));
         }
 
         var adminUser = await userManager.FindByEmailAsync(adminEmail);
@@ -38,14 +38,14 @@ public static class IdentitySeeder
 
             var createResult = await userManager.CreateAsync(adminUser, adminPassword);
             if (!createResult.Succeeded)
-                throw new InvalidOperationException(string.Join(", ", createResult.Errors.Select(e => e.Description)));
+                throw new InvalidOperationException(string.Join(" ", createResult.Errors.Select(e => e.Description)));
         }
 
         if (!await userManager.IsInRoleAsync(adminUser, Roles.Admin))
         {
             var roleResult = await userManager.AddToRoleAsync(adminUser, Roles.Admin);
             if (!roleResult.Succeeded)
-                throw new InvalidOperationException(string.Join(", ", roleResult.Errors.Select(e => e.Description)));
+                throw new InvalidOperationException(string.Join(" ", roleResult.Errors.Select(e => e.Description)));
         }
     }
 }

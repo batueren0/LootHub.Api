@@ -60,7 +60,7 @@ public static class DemoOrderSeeder
 
             var result = await userManager.CreateAsync(user);
             if (!result.Succeeded)
-                throw new InvalidOperationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+                throw new InvalidOperationException(string.Join(" ", result.Errors.Select(e => e.Description)));
 
             db.Set<UserAddress>().Add(new UserAddress
             {

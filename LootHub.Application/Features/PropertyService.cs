@@ -15,7 +15,7 @@ public class PropertyService(IUnitOfWork uow,
     {
         var validationResult = await createValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result<PropertyResponse>.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result<PropertyResponse>.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var name = request.Name.Trim();
         if (await uow.Properties.AnyAsync(p => p.Name == name, cancellationToken: ct))
@@ -35,7 +35,7 @@ public class PropertyService(IUnitOfWork uow,
     {
         var validationResult = await updateValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var property = await uow.Properties.GetAsync(new QueryOptions<Property>
         {

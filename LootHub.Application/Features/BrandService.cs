@@ -16,7 +16,7 @@ public class BrandService(IUnitOfWork uow,
     {
         var validationResult = await createValidator.ValidateAsync(request, cancellation: ct);
         if (!validationResult.IsValid)
-            return Result<BrandResponse>.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result<BrandResponse>.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var slug = request.Name.ToKebabCase();
         if (await uow.Brands.AnyAsync(b => b.Slug == slug, cancellationToken: ct))
@@ -37,7 +37,7 @@ public class BrandService(IUnitOfWork uow,
     {
         var validationResult = await updateValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var slug = request.Name.ToKebabCase();
         var brand = await uow.Brands.GetAsync(new QueryOptions<Brand>

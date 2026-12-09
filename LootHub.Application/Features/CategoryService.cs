@@ -15,7 +15,7 @@ public class CategoryService(IUnitOfWork uow,
     {
         var validationResult = await createValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result<CategoryResponse>.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result<CategoryResponse>.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var slug = request.Name.ToKebabCase();
         if (await uow.Categories.AnyAsync(c => c.Slug == slug, cancellationToken: ct))
@@ -35,7 +35,7 @@ public class CategoryService(IUnitOfWork uow,
     {
         var validationResult = await updateValidator.ValidateAsync(request, ct);
         if (!validationResult.IsValid)
-            return Result.Failure(ErrorType.Validation, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+            return Result.Failure(ErrorType.Validation, string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage)));
 
         var slug = request.Name.ToKebabCase();
         var category = await uow.Categories.GetAsync(new QueryOptions<Category>
