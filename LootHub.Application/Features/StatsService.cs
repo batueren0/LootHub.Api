@@ -27,12 +27,12 @@ public class StatsService(IUnitOfWork uow) : IStatsService
             .GroupBy(o => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(o.CreatedAtUtc, Turkey).DateTime))
             .ToDictionary(
             g => g.Key,
-            g => (Reveune: g.Sum(o => o.TotalAmount.Amount), Count: g.Count()));
+            g => (Revenue: g.Sum(o => o.TotalAmount.Amount), Count: g.Count()));
 
         var daily = Enumerable.Range(0, days)
             .Select(i => from.AddDays(i))
             .Select(day => byDay.TryGetValue(day, out var v)
-            ? new DailySalesResponse(day, v.Reveune, v.Count)
+            ? new DailySalesResponse(day, v.Revenue, v.Count)
             : new DailySalesResponse(day, 0, 0))
             .ToList();
 

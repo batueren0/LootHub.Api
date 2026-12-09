@@ -24,7 +24,7 @@ public static class ProductImageSeeder
         ["steelseries-apex-pro-tkl"] = 38475089,
         ["hyperx-alloy-origins-core"] = 3812048,
         ["hyperx-cloud-iii"] = 18441496,
-        ["logitech-g-pro-x-2-lightspeed"] = 275069,
+        ["logitech-g-pro-x-2-lightspeed"] = 2046807,
         ["razer-blackshark-v2-x"] = 28993064,
         ["steelseries-arctis-nova-7"] = 3165335,
         ["asus-rog-swift-pg27aqdm"] = 30469972,
