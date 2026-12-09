@@ -40,11 +40,13 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
 
 
 var app = builder.Build();
+app.UseExceptionHandler();
 
 await IdentitySeeder.SeedAsync(app.Services, app.Configuration);
 

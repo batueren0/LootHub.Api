@@ -158,9 +158,6 @@ public class OrderService(IUnitOfWork uow,
         if (payment.Status != PaymentStatus.Pending)
             return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, "Bu ödeme zaten işlenmiş.");
 
-        if (order.Status != OrderStatus.PendingPayment)
-            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, "Bu sipariş artık ödenemez.");
-
         var result = await paymentGateway.VerifyAsync(token, ct);
         if (!result.IsSuccess)
         {
@@ -169,6 +166,9 @@ public class OrderService(IUnitOfWork uow,
             await uow.SaveChangesAsync(ct);
             return Result<OrderDetailResponse>.Failure(ErrorType.PaymentRequired, result.FailureReason ?? "Ödeme başarısız oldu.");
         }
+
+        if (order.Status != OrderStatus.PendingPayment)
+            return await RefundCapturedPaymentAsync(payment, result.ProviderPaymentId, "Bu sipariş artık ödenemez.", ct);
 
         var productsIds = order.Items.Select(i => i.ProductId).ToList();
         var products = await uow.Products.GetListAsync(new QueryOptions<Product>
@@ -208,7 +208,10 @@ public class OrderService(IUnitOfWork uow,
         }
         catch (DbUpdateException)
         {
-            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, "Ödeme sırasında stok değişti. Lütfen tekrar dene.");
+            var refund = await paymentGateway.RefundAsync(payment, ct); 
+            return Result<OrderDetailResponse>.Failure(ErrorType.Conflict, refund.IsSuccess
+                ? "Ödeme sırasında stok değişti. Ödemen iade edildi."
+                : "Ödeme sırasında stok değişti. Ödemen elle iade edilecek.");
         }
         return Result<OrderDetailResponse>.Success(ToDetailResponse(order));
 
