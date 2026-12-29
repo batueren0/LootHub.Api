@@ -5,6 +5,10 @@ Customers browse products, manage their addresses, place orders and pay through 
 
 This API is consumed by a separate ASP.NET Core MVC client: [LootHub.Client](https://github.com/batueren0/LootHub.Client).
 
+![Scalar API reference](docs/screenshots/scalar.png)
+
+Storefront and admin panel screenshots are in the [client README](https://github.com/batueren0/LootHub.Client#screenshots).
+
 ## Tech stack
 
 | Area | Technology |
